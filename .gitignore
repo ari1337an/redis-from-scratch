@@ -29,3 +29,9 @@ dist/
 
 # Logs
 *.log
+
+# External testing tools
+.tools/
+codecrafters.yml
+test_codecrafters.sh
+your_program.sh
