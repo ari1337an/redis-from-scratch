@@ -1,4 +1,4 @@
-# Redis From Scratch
+# Redis From Scratch: A in-memory database made using python
 
 I am building a Redis in-memory database from scratch in Python. The project implements core Redis functionality, including TCP networking, concurrent client connections, RESP parsing, in-memory storage, and key expiration (Check the full feature list below). More features will be added as the project evolves.
 
