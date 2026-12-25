@@ -96,15 +96,15 @@ GET session
 
 ### Features
 
-- **TCP and Multithreading** — Supports concurrent client connections using Python's built-in `socket` and `threading` modules, with a dedicated thread for each client. See [`main()`](app/main.py#L64-L78) and [`handle_client()`](app/main.py#L28-L61).
+- **TCP and Multithreading** — Supports concurrent client connections using Python's built-in `socket` and `threading` modules, with a dedicated thread for each client. See [`main()`](app/main.py#L98-L112) and [`handle_client()`](app/main.py#L62-L94).
 
 - **RESP Parsing and Encoding** — Implements a custom Redis Serialization Protocol (RESP) parser and encoder, supporting command arrays, simple strings, bulk strings, and null bulk string responses. See [`resp_parser()`](app/resp.py#L60-L111) and [`resp_encode()`](app/resp.py#L115-L119).
 
-- **PING and ECHO** — Implements basic Redis commands for verifying server connectivity and echoing messages using RESP over TCP. See [`app/main.py#L44-L47`](app/main.py#L44-L47).
+- **PING and ECHO** — Implements basic Redis commands for verifying server connectivity and echoing messages using RESP over TCP. See [`app/main.py#L13-L16`](app/main.py#L13-L16).
 
-- **SET and GET** — Implements a shared in-memory key-value store using Python's dictionary data structure, allowing values stored by one client to be accessed by other connected clients. See [`database`](app/main.py#L6), [`handle_set()`](app/main.py#L8-L16), and [`handle_get()`](app/main.py#L18-L23).
+- **SET and GET** — Implements a shared in-memory key-value store using Python's dictionary data structure, allowing values stored by one client to be accessed by other connected clients. See [`database`](app/main.py#L6), [`handle_set()`](app/main.py#L33-L45), and [`handle_get()`](app/main.py#L47-L57).
 
-- **Key Expiration** — Supports time-to-live (TTL) through the `EX` (seconds) and `PX` (milliseconds) options of the `SET` command. Expiration is checked lazily when a key is accessed. See [expiration assignment](app/main.py#L9-L13), [expiration checking](app/main.py#L18-L23), and [command option handling](app/main.py#L48-L56).
+- **Key Expiration** — Supports time-to-live (TTL) through the `EX` (seconds) and `PX` (milliseconds) options of the `SET` command. Expiration is checked lazily when a key is accessed. See [expiration assignment](app/main.py#L34-L42), [expiration checking](app/main.py#L52-L55), and [command option handling](app/main.py#L17-L24).
 
 ## Contributing
 
