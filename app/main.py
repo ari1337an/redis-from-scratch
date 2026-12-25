@@ -5,19 +5,53 @@ import time
 
 database: dict[bytes, tuple[bytes, float | None]] = {}
 
-def handle_set(key: bytes, value: bytes, option: bytes = None, duration: int = None):
-    expiry = None
+def none_resp():
+    return b"$-1\r\n"
+
+def execute_command(buffer: list[bytes]):
+    command = buffer[0].decode().upper()
+    if command == "PING":
+        return b"+PONG\r\n"
+    elif command == "ECHO":
+        return resp_encode(buffer[1])
+    elif command == "SET":
+        option = None 
+        duration = None
+        if len(buffer) == 5 and (buffer[3] == b'EX' or buffer[3] == b'PX'):
+            option = buffer[3]
+            duration = int(buffer[4])
+            print(option, duration)
+        handle_set(buffer[1], buffer[2], option, duration)
+        return b'+OK\r\n'
+    elif command == "GET":
+        if (res := handle_get(buffer[1])) is None:
+            return none_resp()
+        return resp_encode(res)
+    else:
+        return b"+UNKNOWN\r\n"
+
+def handle_set(key: bytes, value: bytes, option: bytes | None = None, duration: int|None = None):
+    expiry:float|None = None
     if option == b'EX':
-        expiry = time.time() + float(duration)
+        if duration is None:
+            raise ValueError("Duration is required for EX operation.")
+        expiry = time.monotonic() + duration
     elif option == b'PX':
-        expiry = time.time() + float(duration)/1000
+        if duration is None:
+            raise ValueError("Duration is required for EX operation.")
+        expiry = time.monotonic() + duration/1000
 
     print(expiry)
     database[key] = (value, expiry)
 
 def handle_get(key: bytes):
-    value, ex = database.get(key)
-    if ex != None and time.time() > ex:
+    ent = database.get(key)
+    if ent is None:
+        return None
+    
+    value, ex = ent
+    if ex != None and time.monotonic() >= ex:
+        del database[key]
         return None
     
     return value
@@ -27,6 +61,8 @@ def addressing(address):
 
 def handle_client(connection, address):
     print("Client connected: ", address[0], ":", address[1])
+
+    buffer = bytearray()
 
     with connection:
         while True:
@@ -38,27 +74,25 @@ def handle_client(connection, address):
                 print(addressing(address), "Client disconnected")
                 break
 
-            # Process commands
-            buf, n = resp_parser(data)
-            command = buf[0].decode().upper()
-            if command == "PING":
-                connection.send(b"+PONG\r\n")
-            elif command == "ECHO":
-                connection.send(resp_encode(buf[1]))
-            elif command == "SET":
-                option = None 
-                duration = None
-                if len(buf) == 5 and (buf[3] == b'EX' or buf[3] == b'PX'):
-                    option = buf[3]
-                    duration = float(buf[4].decode())
-                    print(option, duration)
-                handle_set(buf[1], buf[2], option, duration)
-                connection.send(b'+OK\r\n')
-            elif command == "GET":
-                message = handle_get(buf[1])
-                connection.send(resp_encode(message))
-            else:
-                connection.send(b"+UNKNOWN\r\n")
+            buffer.extend(data)
+
+            # Process all complete commands
+            while True:
+                ent = resp_parser(buffer)
+                if ent is None:
+                    break # incomplete command, wait for more data
+
+                buf, n = ent 
+
+                # remove consumed bytes 
+                del buffer[:n]
+
+                # execute 
+                response = execute_command(buf)
+
+                # respond
+                connection.send(response)
+            
 
 
 def main():
