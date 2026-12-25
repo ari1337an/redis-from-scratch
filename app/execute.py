@@ -4,6 +4,7 @@ from app.commands.set import command_handle_set
 from app.commands.get import command_handle_get
 from app.commands.rpush import command_handle_rpush
 from app.commands.lrange import command_handle_lrange
+from app.commands.lpush import command_handle_lpush
 from app.data.inmemorydatabase import InMemoryDatabase
 
 database = InMemoryDatabase.keyvaluestore
@@ -23,5 +24,7 @@ def execute_command(buffer: list[bytes]):
         return command_handle_rpush(buffer[1:])
     elif command == "LRANGE":
         return command_handle_lrange(buffer[1:])
+    elif command == "LPUSH":
+        return command_handle_lpush(buffer[1:])
     else:
         return b"+UNKNOWN\r\n"

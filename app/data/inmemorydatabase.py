@@ -1,7 +1,7 @@
 from typing import ClassVar
-from collections import defaultdict
+from collections import defaultdict, deque
 
 class InMemoryDatabase:
     keyvaluestore: ClassVar[dict[bytes, tuple[bytes, float | None]]] = {}
-    listdb: ClassVar[defaultdict[bytes, list[bytes]]] = defaultdict(list)
+    listdb: ClassVar[defaultdict[bytes, deque[bytes]]] = defaultdict(deque)
 

@@ -1,5 +1,7 @@
 from app.data.inmemorydatabase import InMemoryDatabase
 from app.resp import resp_encode_arr
+from itertools import islice
+from collections import deque
 
 database = InMemoryDatabase.keyvaluestore
 listdb = InMemoryDatabase.listdb
@@ -15,9 +17,5 @@ def command_handle_lrange(buffer: list[bytes]):
     elif l <= 0 and r <= 0:
         l = len(listdb[key])+l if len(listdb[key])+l >= 0 else 0
         r = len(listdb[key])+r+1 if len(listdb[key])+r+1 >= 0 else 0
-    answer = listdb[key][l:r]
-    print(answer)
+    answer = list(deque(islice(listdb[key], l, r)))
     return resp_encode_arr(answer)
-
-# 1 2 3 4 5 6 7
-# 0 1 2 3 4 5 6
