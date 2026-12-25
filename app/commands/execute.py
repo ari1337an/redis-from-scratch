@@ -4,7 +4,6 @@ from app.commands.set import command_handle_set
 from app.commands.get import command_handle_get
 from app.commands.rpush import command_handle_rpush
 from app.data.inmemorydatabase import InMemoryDatabase
-from app.literals import int_resp
 
 database = InMemoryDatabase.keyvaluestore
 listdb = InMemoryDatabase.listdb
