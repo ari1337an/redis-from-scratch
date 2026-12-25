@@ -36,7 +36,8 @@ def execute_command(buffer: list[bytes]):
             return none_resp()
         return resp_encode(res)
     elif command == "RPUSH":
-        listdb[buffer[1]].append(buffer[2])
+        for i in range(2,len(buffer)):
+            listdb[buffer[1]].append(buffer[i])
         return int_resp(len(listdb[buffer[1]]))
     else:
         return b"+UNKNOWN\r\n"
