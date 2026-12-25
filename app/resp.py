@@ -4,7 +4,7 @@ def validate_buffer(buffer: bytearray):
 
 
 # Read the buffer and parses the first integer from it until \r\n
-def read_num(buffer: bytearray) -> tuple[int, bytes, int] | None:
+def read_num(buffer: bytearray) -> tuple[int, bytearray, int] | None:
     if not validate_buffer(buffer):
         return None
 
@@ -15,7 +15,7 @@ def read_num(buffer: bytearray) -> tuple[int, bytes, int] | None:
 
 
 # Read the buffer and parses the item from it until \r\n
-def read_str(buffer: bytearray,decode=True) -> tuple[str, bytes, int] | tuple[bytes, bytes, int] | None:
+def read_str(buffer: bytearray,decode: bool = True) -> tuple[str|bytes, bytearray, int] | None:
     if not validate_buffer(buffer):
         return None
 
@@ -29,7 +29,7 @@ def read_str(buffer: bytearray,decode=True) -> tuple[str, bytes, int] | tuple[by
 
 
 # Read the buffer and parses the first item
-def read_char(buffer: bytearray, decode=True) -> tuple[str, bytes, int] | None:
+def read_char(buffer: bytearray, decode=True) -> tuple[str|bytes, bytearray, int] | None:
     if not buffer:
         return None
 
@@ -40,7 +40,7 @@ def read_char(buffer: bytearray, decode=True) -> tuple[str, bytes, int] | None:
 
 
 # Read the buffer and parses the first item
-def read_exact(buffer: bytearray, count) -> tuple[bytes, bytes, int] | None:
+def read_exact(buffer: bytearray, count) -> tuple[bytes, bytearray, int] | None:
     if count < 0:
         raise ValueError("Invalid RESP bulk string length")
 
