@@ -117,3 +117,18 @@ def resp_encode(message):
         return b"$-1\r\n"
     
     return b"$" + str(len(message)).encode() + b'\r\n' + message + b'\r\n'
+
+def resp_encode_arr(message: list[bytes]):
+    if len(message) == 0:
+        return b"*0\r\n"
+
+    answer = b'*' + str(len(message)).encode() + b"\r\n"
+    
+    for elem in message:
+        answer += b"$"
+        answer += str(len(elem.decode())).encode()
+        answer += b"\r\n"
+        answer += elem
+        answer += b"\r\n"
+
+    return answer
