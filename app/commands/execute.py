@@ -1,0 +1,25 @@
+from app.commands.ping import command_handle_ping
+from app.commands.echo import command_handle_echo
+from app.commands.set import command_handle_set
+from app.commands.get import command_handle_get
+from app.commands.rpush import command_handle_rpush
+from app.data.inmemorydatabase import InMemoryDatabase
+from app.literals import int_resp
+
+database = InMemoryDatabase.keyvaluestore
+listdb = InMemoryDatabase.listdb
+
+def execute_command(buffer: list[bytes]):
+    command = buffer[0].decode().upper()
+    if command == "PING":
+        return command_handle_ping()
+    elif command == "ECHO":
+        return command_handle_echo(buffer[1:])
+    elif command == "SET":
+        return command_handle_set(buffer[1:])
+    elif command == "GET":
+        return command_handle_get(buffer[1:])
+    elif command == "RPUSH":
+        return command_handle_rpush(buffer[1:])
+    else:
+        return b"+UNKNOWN\r\n"
