@@ -1,5 +1,5 @@
 import socket 
-from app.commands.execute import execute_command
+from app.execute import execute_command
 from app.resp import resp_parser
 from app.literals import addressing
 
