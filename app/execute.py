@@ -1,4 +1,5 @@
 from app.commands.llen import command_handle_llen
+from app.commands.lpop import command_handle_lpop
 from app.commands.ping import command_handle_ping
 from app.commands.echo import command_handle_echo
 from app.commands.set import command_handle_set
@@ -29,5 +30,7 @@ def execute_command(buffer: list[bytes]):
         return command_handle_lpush(buffer[1:])
     elif command == "LLEN":
         return command_handle_llen(buffer[1:])
+    elif command == "LPOP":
+        return command_handle_lpop(buffer[1:])
     else:
         return b"+UNKNOWN\r\n"
