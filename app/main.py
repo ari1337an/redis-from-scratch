@@ -2,11 +2,19 @@ import socket  # noqa: F401
 import threading
 from app.resp import resp_parser, resp_encode
 import time 
+from collections import defaultdict
 
 database: dict[bytes, tuple[bytes, float | None]] = {}
+listdb = defaultdict(list)
 
 def none_resp():
     return b"$-1\r\n"
+
+def ok_resp():
+    return b'+OK\r\n'
+
+def int_resp(val: int):
+    return b":"+str(val).encode()+b"\r\n"
 
 def execute_command(buffer: list[bytes]):
     command = buffer[0].decode().upper()
@@ -22,11 +30,14 @@ def execute_command(buffer: list[bytes]):
             duration = int(buffer[4])
             print(option, duration)
         handle_set(buffer[1], buffer[2], option, duration)
-        return b'+OK\r\n'
+        return ok_resp()
     elif command == "GET":
         if (res := handle_get(buffer[1])) is None:
             return none_resp()
         return resp_encode(res)
+    elif command == "RPUSH":
+        listdb[buffer[1]].append(buffer[2])
+        return int_resp(len(listdb[buffer[1]]))
     else:
         return b"+UNKNOWN\r\n"
 
