@@ -92,19 +92,51 @@ SET session active EX 3
 # Retrieve the key after three seconds
 GET session
 # (nil)
+
+# Add jobs at both ends
+RPUSH jobs mail
+# (integer) 1
+LPUSH jobs sync
+# (integer) 2
+
+# Inspect the queue
+LLEN jobs
+# (integer) 2
+LRANGE jobs 0 -1
+# 1) "sync"
+# 2) "mail"
+
+# Pop both jobs, then wait one second for another
+LPOP jobs 2
+# 1) "sync"
+# 2) "mail"
+BLPOP jobs 1
+# (nil)
 ```
 
 ### Features
 
-- **TCP and Multithreading** — Supports concurrent client connections using Python's built-in `socket` and `threading` modules, with a dedicated thread for each client. See [`main()`](app/main.py#L98-L112) and [`handle_client()`](app/main.py#L62-L94).
+- **TCP and Multithreading** — The server listens on `localhost:6379` and starts a dedicated thread for each client. See [`main()`](app/main.py#L6) and [`handle_client()`](app/handle_client.py#L6).
 
-- **RESP Parsing and Encoding** — Implements a custom Redis Serialization Protocol (RESP) parser and encoder, supporting command arrays, simple strings, bulk strings, and null bulk string responses. See [`resp_parser()`](app/resp.py#L60-L111) and [`resp_encode()`](app/resp.py#L115-L119).
+- **RESP Parsing and Encoding** — Parses Redis Serialization Protocol (RESP) command arrays containing simple and bulk strings. Encodes replies as strings, integers, arrays, and null values. See [`resp_parser()`](app/resp.py#L60), [`resp_encode()`](app/resp.py#L115), [`resp_encode_arr()`](app/resp.py#L121), and [response helpers](app/literals.py#L1-L11).
 
-- **PING and ECHO** — Implements basic Redis commands for verifying server connectivity and echoing messages using RESP over TCP. See [`app/main.py#L13-L16`](app/main.py#L13-L16).
+- **Command Pipelining** — Processes multiple commands from a single TCP read in order and keeps incomplete commands in the client buffer until more data arrives. See the [client buffer loop](app/handle_client.py#L21-L38) and [`execute_command()`](app/execute.py#L16).
 
-- **SET and GET** — Implements a shared in-memory key-value store using Python's dictionary data structure, allowing values stored by one client to be accessed by other connected clients. See [`database`](app/main.py#L6), [`handle_set()`](app/main.py#L33-L45), and [`handle_get()`](app/main.py#L47-L57).
+- **PING and ECHO** — `PING` returns `PONG` to verify connectivity. `ECHO` returns the message supplied by the client. See [`command_handle_ping()`](app/commands/ping.py#L1) and [`command_handle_echo()`](app/commands/echo.py#L4).
 
-- **Key Expiration** — Supports time-to-live (TTL) through the `EX` (seconds) and `PX` (milliseconds) options of the `SET` command. Expiration is checked lazily when a key is accessed. See [expiration assignment](app/main.py#L34-L42), [expiration checking](app/main.py#L52-L55), and [command option handling](app/main.py#L17-L24).
+- **SET and GET** — Stores key-value pairs in a shared Python dictionary so one client can retrieve values written by another. See [`keyvaluestore`](app/data/inmemorydatabase.py#L11), [`handle_set()`](app/commands/set.py#L19), and [`handle_get()`](app/commands/get.py#L15).
+
+- **Key Expiration** — `SET` accepts a time to live in seconds (`EX`) or milliseconds (`PX`). `GET` checks the expiration time and removes expired keys on access. See [expiration options](app/commands/set.py#L9-L17), [deadline calculation](app/commands/set.py#L19-L28), and [expiration checks](app/commands/get.py#L20-L23).
+
+- **LPUSH and RPUSH** — Adds one or more elements to the left or right end of a list and returns the resulting length. See [`listdb`](app/data/inmemorydatabase.py#L12), [`command_handle_lpush()`](app/commands/lpush.py#L9), and [`command_handle_rpush()`](app/commands/rpush.py#L9).
+
+- **LLEN and LRANGE** — `LLEN` returns the number of elements in a list. `LRANGE` reads a range of elements, with `0 -1` selecting the entire list. See [`command_handle_llen()`](app/commands/llen.py#L8) and [`command_handle_lrange()`](app/commands/lrange.py#L10).
+
+- **LPOP** — Removes and returns the leftmost element. With an explicit count, it returns an array of up to that many elements. See [`command_handle_lpop()`](app/commands/lpop.py#L9).
+
+- **BLPOP** — Returns the list key and the leftmost element. If the list is empty, the client waits for a push or a timeout in seconds. A timeout of `0` waits indefinitely. See [`command_handle_blpop()`](app/commands/blpop.py#L11) and [`null_array_resp()`](app/literals.py#L4).
+
+- **FIFO Ordering for Blocked Clients** — A shared lock protects list operations and a queue tracks waiting clients for each key. Pushes assign elements to the longest-waiting clients first and wake each one through its own `threading.Event`. See [`WaitingClient`](app/data/inmemorydatabase.py#L5-L8), [waiting queues and lock](app/data/inmemorydatabase.py#L13-L14), and the wake-up logic in [`LPUSH`](app/commands/lpush.py#L19-L22) and [`RPUSH`](app/commands/rpush.py#L18-L21).
 
 ## Contributing
 
