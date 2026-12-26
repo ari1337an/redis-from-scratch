@@ -1,6 +1,9 @@
 def none_resp():
     return b"$-1\r\n"
 
+def timeout_resp():
+    return b'*-1\r\n'
+
 def ok_resp():
     return b'+OK\r\n'
 

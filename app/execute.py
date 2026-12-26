@@ -7,6 +7,7 @@ from app.commands.get import command_handle_get
 from app.commands.rpush import command_handle_rpush
 from app.commands.lrange import command_handle_lrange
 from app.commands.lpush import command_handle_lpush
+from app.commands.blpop import command_handle_blpop
 from app.data.inmemorydatabase import InMemoryDatabase
 
 database = InMemoryDatabase.keyvaluestore
@@ -32,5 +33,7 @@ def execute_command(buffer: list[bytes]):
         return command_handle_llen(buffer[1:])
     elif command == "LPOP":
         return command_handle_lpop(buffer[1:])
+    elif command == "BLPOP":
+        return command_handle_blpop(buffer[1:])
     else:
         return b"+UNKNOWN\r\n"
