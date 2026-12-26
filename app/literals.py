@@ -1,7 +1,7 @@
 def none_resp():
     return b"$-1\r\n"
 
-def timeout_resp():
+def null_array_resp():
     return b'*-1\r\n'
 
 def ok_resp():

@@ -1,5 +1,5 @@
 from app.data.inmemorydatabase import InMemoryDatabase, WaitingClient
-from app.literals import timeout_resp
+from app.literals import null_array_resp
 
 from app.resp import resp_encode_arr
 
@@ -30,7 +30,7 @@ def command_handle_blpop(buffer: list[bytes]):
             with lock:
                 if waiting_client.result is None:
                     listdb_waiting_queue[keyname].remove(waiting_client)
-                    return timeout_resp()
+                    return null_array_resp()
 
 
     assert waiting_client.result is not None
